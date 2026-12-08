@@ -1,11 +1,15 @@
 #!/bin/bash
 # source ~/.config/filestruct/filestruct.conf
-VERSION="1.2.1"
+
+VERSION="1.3.0"
+
 #default variables
 VOLUME="Macintosh HD"
 FOLDERNAME="$1"
 GRAPHICS="0"
 VINV="0"
+CWD=$(pwd)
+HERE="0"
 
 #pretty colours
 green=$'\e[0;32m'
@@ -22,24 +26,27 @@ help()
    # Display Help
    echo "${WhBo}FILESTRUCT$nc is a script in bash for creating a post-production folder tree for MacOS video editors."
    echo
-   echo "Syntax: filestruct [-h|g|v|d|s|V] [Volume] {Title} [--here]"
+   echo "Syntax: filestruct [-h|g|v|d|s|V] [--version] [Volume] {Title} [--here]"
    echo "options:"
-   echo "-h     Print this help."
-   echo "-g     Add GRAPHICS into ASSETS"
-   echo "-v     Verbose mode"
-   echo "-d     Debug option"
-   echo "-s     Wipes system"
-   echo "-V     Set target volume, default "Macintosh HD""
-   echo "--here Make tree in cwd. Filestruct will ignore -V if this is invoked."
-   echo "       ${red}IMPORTANT: Do not use -V if working in default volume${nc}"
-   echo "       ${yellow}FILEPATHS: ~/Documents/Projects on internal, /Projects on external.${nc}"
-   echo "       ${green}A config file is planned.${nc}"
-   echo "       For Bug Reports: idk yell at me"
+   echo "-h        Print this help."
+   echo "-g        Add GRAPHICS into ASSETS"
+   echo "-v        Verbose mode"
+   echo "-d        Debug option"
+   echo "-V        Set target volume, default "Macintosh HD""
+   echo "--here    Make tree in cwd. Filestruct will ignore -V if this is invoked."
+   echo "--version Print current version"
+   echo "          ${red}IMPORTANT: Do not use -V if working in default volume${nc}"
+   echo "          ${yellow}FILEPATHS: ~/Documents/Projects on internal, /Projects on external.${nc}"
+   echo "          ${green}A config file is planned.${nc}"
+   echo "          For Bug Reports: idk yell at me (github issues)"
+   echo "          Filestruct is distributed under the MIT licence and contains no AI-generated code."
 }
+
 graphicsMake()
 {
    GRAPHICS="1"
 }
+
 testingFunc()
 {
    #echo test phrase
@@ -56,28 +63,39 @@ testingFunc()
    echo "FOLDERNAME = "$FOLDERNAME""
    echo "GRAPHICS = "$GRAPHICS""
    echo "VINV = "$VINV""
+   echo "CWD = $(pwd)"
+   echo "HERE = $HERE"
 }
+
 pijnits()
 {
    echo 
-   echo "dude"
+   echo "Gabber op Internet :)"
    echo 
 }
 
 #Options
+
+case "$1" in
+  --version) echo "${green}Filestruct v$VERSION${nc}"; exit 0;;
+esac
+
+if [[ "$3" = "--here" || "$4" = "--here" ]]; then
+  HERE="1"
+fi
+
 while getopts ":hgV:sdv" option; do
    case $option in
       h) help; exit 0;; #display help
       g) graphicsMake;;
-      V) VOLUME="$OPTARG"; $VINV="1";; #Set target volume name
+      V) VOLUME="$OPTARG"; VINV="1";; #Set target volume name
       s) pijnits; exit 0;; #in de schipol
       d) testingFunc; exit 0 ;;
       v) set -x;; #verbose
+      :) echo "${red}Error:${nc} -$OPTARG requires an argument." ; exit 1;;
      \?) echo "${red}Error:${nc} Invalid Operation"; exit 1;; #error message
    esac
 done
-
-##WHY DOESNT THIS WOKR PROPERLY
 
 if [[ $OPTIND -gt "1" ]]
 then
@@ -120,7 +138,7 @@ fi
 
 #mkdir time
 
-if [[ $VOLUME = "Macintosh HD" ]]
+if [[ $HERE = 0 && $VOLUME = "Macintosh HD" ]]
    then
       mkdir -p "/Users/${USER}/Documents/Projects/${FOLDERNAME}" #$VOLUME is home drive
       echo "Creating on ${VOLUME}..."
@@ -134,7 +152,21 @@ if [[ $VOLUME = "Macintosh HD" ]]
       mkdir ./CACHE
       mkdir ./PROJECTS
       mkdir ./FINALS
-   else
+elif [[ $HERE = 1 ]]
+  then
+    mkdir -p "${CWD}/${FOLDERNAME}"
+    echo "Creating in ${CWD}..."
+    echo "${green}${CWD}/${FOLDERNAME}$nc"
+    cd "${CWD}/${FOLDERNAME}"
+    mkdir ./ASSETS
+    mkdir ./ASSETS/VIDEO
+    mkdir ./ASSETS/VIDEO/AROLL
+    mkdir ./ASSETS/VIDEO/BROLL
+    mkdir ./ASSETS/AUDIO
+    mkdir ./CACHE
+    mkdir ./PROJECTS
+    mkdir ./FINALS
+  else
       mkdir -p "/Volumes/${VOLUME}/Projects/${FOLDERNAME}" #$VOLUME is external
       echo "Creating on ${VOLUME}..."
       echo "${green}/Volumes/${VOLUME}/Projects/${FOLDERNAME}$nc"
