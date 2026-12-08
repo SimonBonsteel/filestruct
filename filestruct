@@ -1,0 +1,167 @@
+#!/bin/bash
+# source ~/.config/filestruct/filestruct.conf
+VERSION="1.2.1"
+#default variables
+VOLUME="Macintosh HD"
+FOLDERNAME="$1"
+GRAPHICS="0"
+VINV="0"
+
+#pretty colours
+green=$'\e[0;32m'
+yellow=$'\e[0;33m'
+red=$'\e[0;31m'
+nc=$'\033[0m'
+
+#Style
+WhBo=$'\e[1;37m'
+
+#Defining functions!
+help()
+{
+   # Display Help
+   echo "${WhBo}FILESTRUCT$nc is a script in bash for creating a post-production folder tree for MacOS video editors."
+   echo
+   echo "Syntax: filestruct [-h|g|v|d|s|V] [Volume] {Title} [--here]"
+   echo "options:"
+   echo "-h     Print this help."
+   echo "-g     Add GRAPHICS into ASSETS"
+   echo "-v     Verbose mode"
+   echo "-d     Debug option"
+   echo "-s     Wipes system"
+   echo "-V     Set target volume, default "Macintosh HD""
+   echo "--here Make tree in cwd. Filestruct will ignore -V if this is invoked."
+   echo "       ${red}IMPORTANT: Do not use -V if working in default volume${nc}"
+   echo "       ${yellow}FILEPATHS: ~/Documents/Projects on internal, /Projects on external.${nc}"
+   echo "       ${green}A config file is planned.${nc}"
+   echo "       For Bug Reports: idk yell at me"
+}
+graphicsMake()
+{
+   GRAPHICS="1"
+}
+testingFunc()
+{
+   #echo test phrase
+   echo "Testing Phrase!"
+   echo ""
+   echo "Regular Text"
+   echo "${red}RED${nc}"
+   echo "${green}GREEN${nc}"
+   echo "${yellow}YELLOW${nc}"
+   echo "${WhBo}WhiteBold${nc}"
+   echo "OPTARG = "$OPTARG""
+   echo "OPTIND = "$OPTIND""
+   echo "VOLUME = "$VOLUME""
+   echo "FOLDERNAME = "$FOLDERNAME""
+   echo "GRAPHICS = "$GRAPHICS""
+   echo "VINV = "$VINV""
+}
+pijnits()
+{
+   echo 
+   echo "dude"
+   echo 
+}
+
+#Options
+while getopts ":hgV:sdv" option; do
+   case $option in
+      h) help; exit 0;; #display help
+      g) graphicsMake;;
+      V) VOLUME="$OPTARG"; $VINV="1";; #Set target volume name
+      s) pijnits; exit 0;; #in de schipol
+      d) testingFunc; exit 0 ;;
+      v) set -x;; #verbose
+     \?) echo "${red}Error:${nc} Invalid Operation"; exit 1;; #error message
+   esac
+done
+
+##WHY DOESNT THIS WOKR PROPERLY
+
+if [[ $OPTIND -gt "1" ]]
+then
+  FOLDERNAME="$2"
+fi
+
+if [[ $VINV = "1" ]]
+then
+  FOLDERNAME="$3"
+fi
+
+##ERRORS
+
+if [ $# -eq 0 ]
+then
+  help; exit 0
+fi
+
+
+#check title syntax
+if [[ $FOLDERNAME = "" ]]
+then
+   echo "${red}Error:${nc} Invalid Title"
+   exit 1
+fi
+
+#check if VOLUME is valid
+if [[ $VOLUME = "$FOLDERNAME" ]]
+then
+   echo "${red}Error:${nc} Volume is invalid"
+   exit 1
+fi
+
+
+#check if VOLUME is valid but complicated
+#USB=$"ioreg -p IOUSB -w0 | sed 's/[^o]*o //; s/@.*$//"
+#echo "$USB" > /Users/${USER}/.local/FilestructTemp.log
+#grep "$OPTARG" /Users/${USER}/.local/FilestructTemp.log
+##I have no idea how to complete this and its entirely unnecessary
+
+#mkdir time
+
+if [[ $VOLUME = "Macintosh HD" ]]
+   then
+      mkdir -p "/Users/${USER}/Documents/Projects/${FOLDERNAME}" #$VOLUME is home drive
+      echo "Creating on ${VOLUME}..."
+      echo "${green}/Users/${USER}/Documents/Projects/${FOLDERNAME}$nc"
+      cd "/Users/${USER}/Documents/Projects/${FOLDERNAME}"
+      mkdir ./ASSETS
+      mkdir ./ASSETS/VIDEO
+      mkdir ./ASSETS/VIDEO/AROLL
+      mkdir ./ASSETS/VIDEO/BROLL
+      mkdir ./ASSETS/AUDIO
+      mkdir ./CACHE
+      mkdir ./PROJECTS
+      mkdir ./FINALS
+   else
+      mkdir -p "/Volumes/${VOLUME}/Projects/${FOLDERNAME}" #$VOLUME is external
+      echo "Creating on ${VOLUME}..."
+      echo "${green}/Volumes/${VOLUME}/Projects/${FOLDERNAME}$nc"
+      cd "/Volumes/${VOLUME}/Projects/${FOLDERNAME}"
+      mkdir ./ASSETS
+      mkdir ./ASSETS/VIDEO
+      mkdir ./ASSETS/VIDEO/AROLL
+      mkdir ./ASSETS/VIDEO/BROLL
+      mkdir ./ASSETS/AUDIO
+      mkdir ./CACHE
+      mkdir ./PROJECTS
+      mkdir ./FINALS
+fi
+
+if [[ $GRAPHICS = 1 ]]
+then
+   echo "${yellow}GRAPHICS detected. Creating...$nc"
+   mkdir ./ASSETS/GRAPHICS
+else
+   echo "${yellow}No GRAPHICS detected.$nc"
+fi
+
+echo
+echo "${green}Done!$nc"
+echo
+
+#TODO
+#Filestruct calls config file. Rewrite code to accommodate new variable.
+#Filestruct should write config file if not present on system. Ask first?
+#DEBUG to skip mkdir commands
